@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>로그인</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #f0f2f5; display: flex;
+      align-items: center; justify-content: center; min-height: 100vh;
+    }
+    .card {
+      background: #fff; border-radius: 14px; padding: 2.5rem 2.2rem;
+      width: 340px; box-shadow: 0 8px 32px rgba(0,0,0,.12);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: #1e3a5f; margin-bottom: .3rem; }
+    .sub  { font-size: .83rem; color: #9ca3af; margin-bottom: 2rem; }
+    label { font-size: .78rem; font-weight: 600; color: #6b7280; display: block; margin-bottom: .28rem; }
+    input {
+      width: 100%; padding: .65rem .85rem; border: 1.5px solid #dde3ed;
+      border-radius: 8px; font-size: .95rem; outline: none; margin-bottom: 1rem;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: #1e3a5f; }
+    button {
+      width: 100%; padding: .75rem; background: #1e3a5f; color: #fff;
+      border: none; border-radius: 8px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; margin-top: .3rem; transition: background .15s;
+    }
+    button:hover { background: #162e50; }
+    .err {
+      background: #fee2e2; color: #991b1b; border-radius: 7px;
+      padding: .55rem .85rem; font-size: .83rem; margin-bottom: 1rem; display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">myapp</div>
+  <div class="sub">계속하려면 로그인하세요</div>
+  <div class="err" id="err"></div>
+  <label>아이디</label>
+  <input id="u" type="text" placeholder="admin" autocomplete="username">
+  <label>비밀번호</label>
+  <input id="p" type="password" placeholder="••••••••" autocomplete="current-password"
+    onkeydown="if(event.key==='Enter') go()">
+  <button onclick="go()">로그인</button>
+</div>
+<script>
+async function go() {
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value;
+  if (!u || !p) { err.textContent = '아이디와 비밀번호를 입력해주세요'; err.style.display = 'block'; return; }
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p }),
+    });
+    if (res.ok) { window.location.href = '/'; }
+    else { const d = await res.json(); err.textContent = d.detail || '로그인 실패'; err.style.display = 'block'; }
+  } catch { err.textContent = '서버 연결 오류'; err.style.display = 'block'; }
+}
+</script>
+</body>
+</html>

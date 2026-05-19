@@ -1,0 +1,18 @@
+# 데이터 및 백업 (절대 올리면 안 됨)
+data/
+logs/
+*.db
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+
+# macOS
+.DS_Store
+
+# 데스크탑 실행 파일
+run.command
+app.py

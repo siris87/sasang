@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>myapp</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">myapp</div>
+    <nav id="main-nav"></nav>
+    <div class="header-user">
+      <span id="header-uname"></span>
+      <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<main class="main-layout">
+
+  <!-- 왼쪽 통계 패널 -->
+  <aside class="stats-panel">
+    <div class="stats-title">분양 현황</div>
+    <div class="stats-block">
+      <div class="stats-row total-row">
+        <span>전체 세대</span>
+        <strong id="st-total">0</strong>
+      </div>
+    </div>
+    <div class="stats-divider"></div>
+    <div class="stats-block">
+      <div class="stats-row">
+        <span class="stats-dot" style="background:#9ca3af"></span>
+        <span>일반분양</span>
+        <strong id="st-general">0</strong>
+      </div>
+    </div>
+    <div class="stats-divider"></div>
+    <div class="stats-block">
+      <div class="stats-row">
+        <span>조직분양 소계</span>
+        <strong id="st-org">0</strong>
+      </div>
+      <div class="stats-row sub-row">
+        <span class="stats-dot" style="background:#fbbf24"></span>
+        <span>가계약</span>
+        <strong id="st-prov">0</strong>
+      </div>
+      <div class="stats-row sub-row">
+        <span class="stats-dot" style="background:#ef4444"></span>
+        <span>계약완료</span>
+        <strong id="st-cont">0</strong>
+      </div>
+      <div class="stats-row sub-row" style="color:#9ca3af">
+        <span class="stats-dot" style="background:#e5e7eb"></span>
+        <span>미계약</span>
+        <strong id="st-avail">0</strong>
+      </div>
+    </div>
+    <div class="stats-divider"></div>
+    <div class="stats-rate">
+      <div style="font-size:.75rem;color:#6b7280;margin-bottom:.3rem">계약률 (조직분양 기준)</div>
+      <div class="rate-bar-bg"><div class="rate-bar-fill" id="rate-bar"></div></div>
+      <div style="font-size:.85rem;font-weight:700;color:#1e3a5f;margin-top:.35rem" id="rate-pct">0%</div>
+    </div>
+  </aside>
+
+  <!-- 오른쪽 메인 -->
+  <div class="main-right">
+    <!-- 상단 컨트롤 -->
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;flex-wrap:wrap">
+      <div>
+        <span class="legend-dot" style="background:#ef4444"></span>계약완료
+        <span class="legend-dot" style="background:#fbbf24;margin-left:.6rem"></span>가계약
+        <span class="legend-dot" style="background:#9ca3af;margin-left:.6rem"></span>일반분양
+        <span class="legend-dot" style="background:#e5e7eb;margin-left:.6rem"></span>미계약
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;margin-left:auto;flex-wrap:wrap">
+        <span id="autosave-label" style="font-size:.75rem;color:#9ca3af"></span>
+        <button class="btn ghost sm" onclick="downloadExport()">💾 전체 저장</button>
+        <div id="admin-controls" style="display:none;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+          <label style="font-size:.8rem;color:#6b7280;margin:0">가계약 제한시간</label>
+          <input id="pm-input" type="number" min="1" style="width:70px;padding:.3rem .5rem;font-size:.83rem" placeholder="분">
+          <button class="btn primary sm" onclick="saveTimeout()">적용</button>
+          <button class="btn ghost sm" onclick="openAddUnit()">+ 세대 추가</button>
+          <button class="btn ghost sm" onclick="openAddBuilding()">+ 동 추가</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 아파트 그리드 -->
+    <div id="apt-grid" style="display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-start"></div>
+  </div>
+
+</main>
+
+<!-- 관리자: 사용자 관리 -->
+<div id="user-section" style="display:none;max-width:480px;margin:2rem auto 0">
+  <div class="card-box">
+    <h3 style="font-size:.95rem;color:#1e3a5f;border-bottom:2px solid #f0a500;padding-bottom:.4rem;margin-bottom:1rem">👤 사용자 관리</h3>
+    <div id="user-list" style="margin-bottom:1rem"></div>
+    <div style="border-top:1px solid #f3f4f6;padding-top:.9rem;display:flex;flex-direction:column;gap:.5rem">
+      <input id="nu" type="text" placeholder="아이디">
+      <input id="np" type="password" placeholder="비밀번호">
+      <label style="font-size:.82rem;display:flex;align-items:center;gap:.4rem;cursor:pointer">
+        <input id="na" type="checkbox"> 관리자 권한
+      </label>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn primary sm" onclick="createUser()">+ 추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 동 추가 모달 -->
+<div id="modal-building" class="modal hidden">
+  <div class="modal-bg" onclick="closeAddBuilding()"></div>
+  <div class="modal-box">
+    <div class="modal-head"><h2>동 추가</h2><button class="close-btn" onclick="closeAddBuilding()">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.2rem">
+      <div class="fg"><label>동 이름 (예: 101동)</label><input id="b-name" type="text" placeholder="101동"></div>
+      <div class="fg"><label>총 층수</label><input id="b-floors" type="number" min="1" placeholder="15"></div>
+      <div class="fg"><label>층당 세대수</label><input id="b-upf" type="number" min="1" placeholder="4"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" onclick="saveBuilding()">추가</button>
+      <button class="btn ghost" onclick="closeAddBuilding()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 세대 추가 모달 -->
+<div id="modal-add-unit" class="modal hidden">
+  <div class="modal-bg" onclick="closeAddUnit()"></div>
+  <div class="modal-box" style="max-width:320px">
+    <div class="modal-head"><h2>세대 추가</h2><button class="close-btn" onclick="closeAddUnit()">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.2rem">
+      <div class="fg"><label>동</label>
+        <select id="au-building" style="padding:.5rem .7rem;border:1.5px solid #dde3ed;border-radius:6px;font-size:.88rem;font-family:inherit"></select>
+      </div>
+      <div class="fg"><label>층</label><input id="au-floor" type="number" min="1" placeholder="예: 15"></div>
+      <div class="fg"><label>호수 (직접 입력)</label><input id="au-label" type="text" placeholder="예: PH01호, 1503호"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" onclick="saveAddUnit()">추가</button>
+      <button class="btn ghost"  onclick="closeAddUnit()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 세대 상태 변경 모달 -->
+<div id="modal-unit" class="modal hidden">
+  <div class="modal-bg" onclick="closeUnit()"></div>
+  <div class="modal-box" style="max-width:340px">
+    <div class="modal-head">
+      <h2 id="unit-modal-title">세대 상태 변경</h2>
+      <button class="close-btn" onclick="closeUnit()">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.2rem">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem">
+        <button class="status-btn" data-s="available"   onclick="selectStatus('available')">미계약</button>
+        <button class="status-btn" data-s="provisional" onclick="selectStatus('provisional')">가계약</button>
+        <button class="status-btn" data-s="contracted"  onclick="selectStatus('contracted')">계약완료</button>
+        <button class="status-btn" data-s="general_sale" onclick="selectStatus('general_sale')">일반분양</button>
+      </div>
+      <div class="fg" style="margin-top:.3rem"><label>비고</label><input id="unit-note" type="text" placeholder="(선택)"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" onclick="saveUnit()">저장</button>
+      <button class="btn ghost"  onclick="closeUnit()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 모달 -->
+<div id="modal-chpw" class="modal hidden">
+  <div class="modal-bg" onclick="closeChpw()"></div>
+  <div class="modal-box">
+    <div class="modal-head"><h2>비밀번호 변경</h2><button class="close-btn" onclick="closeChpw()">✕</button></div>
+    <div class="fg" style="margin-bottom:1.2rem">
+      <label>새 비밀번호</label><input id="chpw-val" type="password">
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" onclick="saveChpw()">변경</button>
+      <button class="btn ghost"  onclick="closeChpw()">취소</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
